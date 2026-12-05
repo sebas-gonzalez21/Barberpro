@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN" monitorInterval="30">
+
+    <Properties>
+        <Property name="LOG_PATTERN">
+            %d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n
+        </Property>
+        <Property name="LOG_DIR">${sys:user.home}/barberpro-logs</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- Consola -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+
+        <!-- Archivo con rotación diaria -->
+        <RollingFile name="File"
+                     fileName="${LOG_DIR}/barberpro.log"
+                     filePattern="${LOG_DIR}/barberpro-%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1"/>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+
+        <!-- Archivo separado para errores -->
+        <RollingFile name="ErrorFile"
+                     fileName="${LOG_DIR}/barberpro-error.log"
+                     filePattern="${LOG_DIR}/barberpro-error-%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Filters>
+                <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1"/>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <!-- Raíz: INFO a consola y archivo -->
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Root>
+
+        <!-- Paquete de la aplicación: DEBUG en desarrollo, INFO en producción -->
+        <Logger name="com.barberpro" level="info" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+            <AppenderRef ref="ErrorFile"/>
+        </Logger>
+
+        <!-- Spring Security: solo WARN para evitar ruido -->
+        <Logger name="org.springframework.security" level="warn" additivity="false">
+            <AppenderRef ref="File"/>
+        </Logger>
+
+        <!-- SQL: desactivado en producción -->
+        <Logger name="org.hibernate.SQL" level="off"/>
+        <Logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="off"/>
+    </Loggers>
+
+</Configuration>

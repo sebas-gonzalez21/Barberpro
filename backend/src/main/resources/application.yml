@@ -1,0 +1,51 @@
+# =========================================================
+# BARBERPRO - Configuracion comun (SI se versiona en Git)
+# =========================================================
+# Aqui NO van datos sensibles. El usuario y la contrasena de MySQL
+# viven en application-local.yml, que Git ignora.
+
+spring:
+  application:
+    name: barberpro
+
+  # Perfil activo por defecto durante el desarrollo.
+  # Al activarse "local", Spring carga ademas application-local.yml.
+  profiles:
+    active: local
+
+  jpa:
+    # Flyway crea y modifica el esquema; Hibernate solo lo valida.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  servlet:
+    multipart:
+      # Limite para la subida de la foto de perfil.
+      max-file-size: 2MB
+      max-request-size: 2MB
+
+server:
+  port: 8080
+
+# Carpeta donde se guardan las imagenes subidas (fotos de perfil).
+barberpro:
+  uploads:
+    dir: uploads
+
+# Configuracion de seguridad / JWT
+security:
+  jwt:
+    # Clave para firmar los tokens. DEBE provenirse de la variable de entorno
+    # JWT_SECRET en produccion. No hay valor por defecto: si falta, la app no arranca.
+    secret: ${JWT_SECRET:}
+    # Minutos de validez del token.
+    expiration-minutes: 120

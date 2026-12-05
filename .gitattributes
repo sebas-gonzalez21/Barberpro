@@ -1,0 +1,19 @@
+# Normaliza finales de linea a LF en el repositorio.
+# Evita conflictos al trabajar entre Windows y WSL.
+* text=auto
+
+*.sh        text eol=lf
+mvnw        text eol=lf
+*.cmd       text eol=crlf
+*.bat       text eol=crlf
+*.ps1       text eol=crlf
+
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.pdf       binary
+*.jar       binary
+*.woff      binary
+*.woff2     binary

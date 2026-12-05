@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  /* Identidad visual de BARBERPRO: azul oscuro principal, gris secundario,
+     acento dorado elegante. */
+  --color-marca-900: #0f172a;
+  --color-marca-800: #1e293b;
+  --color-marca-700: #334155;
+  --color-acento-500: #f59e0b;
+  --color-acento-400: #fbbf24;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
