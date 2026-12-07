@@ -1,6 +1,7 @@
 package com.barberpro.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,11 +30,11 @@ class RateLimitFilterTest {
     private StringWriter responseWriter;
 
     @BeforeEach
-    void setUp() {
-        filter = new RateLimitFilter();
-        responseWriter = new StringWriter();
-        when(response.getWriter()).thenReturn(new PrintWriter(responseWriter));
-    }
+    void setUp() throws Exception {
+    filter = new RateLimitFilter();
+    responseWriter = new StringWriter();
+    lenient().when(response.getWriter()).thenReturn(new PrintWriter(responseWriter));
+}
 
     @Test
     void mismasIP_sobrepasanLimite_devuelve429() throws Exception {
@@ -57,7 +58,6 @@ class RateLimitFilterTest {
     @Test
     void otrasRutas_noSeLimitan() throws Exception {
         when(request.getServletPath()).thenReturn("/api/clientes");
-        when(request.getRemoteAddr()).thenReturn("192.168.1.1");
 
         // Más de 10 peticiones a otra ruta no deben ser limitadas
         for (int i = 0; i < 15; i++) {

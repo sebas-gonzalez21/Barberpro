@@ -46,19 +46,19 @@ public class AuthController {
         AuthResponse auth = authService.registrar(solicitud);
         ResponseCookie cookie = construirCookieToken(auth.token());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .headers(h -> h.add(HttpHeaders.SET_COOKIE, cookie.toString()))
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(auth);
     }
 
-    @PostMapping("/login")
-    @PreAuthorize("permitAll")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest solicitud) {
-        AuthResponse auth = authService.login(solicitud);
-        ResponseCookie cookie = construirCookieToken(auth.token());
-        return ResponseEntity.ok(auth)
-                .headers(h -> h.add(HttpHeaders.SET_COOKIE, cookie.toString()))
-                .build();
-    }
+   @PostMapping("/login")
+@PreAuthorize("permitAll")
+public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest solicitud) {
+    AuthResponse auth = authService.login(solicitud);
+    ResponseCookie cookie = construirCookieToken(auth.token());
+    return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, cookie.toString())
+            .body(auth);
+}
 
     @PostMapping("/logout")
     @PreAuthorize("permitAll")

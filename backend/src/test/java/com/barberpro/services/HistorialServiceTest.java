@@ -1,16 +1,12 @@
 package com.barberpro.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -71,17 +67,6 @@ class HistorialServiceTest {
         Page<Cita> pagina = mockPaginaVacia();
         when(citaRepository.findByEstadoOrderByFechaDescHoraDesc(
                 anyString(), any(Pageable.class))).thenReturn(pagina);
-
-        when(citaMapper.aRespuesta(any(Cita.class)))
-                .thenReturn(new CitaResponse(
-                        1, 1, "Cliente", 1, "Barbero",
-                        LocalDate.now(),
-                        java.time.LocalTime.of(9, 0),
-                        java.time.LocalTime.of(10, 0),
-                        60, "COMPLETADA", null,
-                        LocalDate.now(),
-                        new BigDecimal("25000"),
-                        List.of()));
 
         PaginaResponse<CitaResponse> resultado =
                 historialService.propio("usuario@test.com", org.springframework.data.domain.PageRequest.of(0, 20));
@@ -155,21 +140,24 @@ class HistorialServiceTest {
 
     @Test
     void porCliente_otroClienteNoAccede_lanzaAccesoDenegado() {
-        Usuario clienteA = usuarioConRol(ROL_CLIENTE);
-        clienteA.setId(1);
+        Usuario usuarioA = usuarioConRol(ROL_CLIENTE);
+        usuarioA.setId(1);
         when(usuarioRepository.findByCorreo("usuario@test.com"))
-                .thenReturn(Optional.of(clienteA));
+                .thenReturn(Optional.of(usuarioA));
 
-        Cliente clienteB = new Cliente();
-        clienteB.setId(5);
-        Cliente clienteBConUsuario = new Cliente();
-        clienteBConUsuario.setId(5);
-        clienteBConUsuario.setUsuario(clienteA);
-        when(clienteRepository.findById(5)).thenReturn(Optional.of(clienteBConUsuario));
+        Cliente clienteDeA = new Cliente();
+        clienteDeA.setId(4);
+        clienteDeA.setUsuario(usuarioA);
 
-        assertThat(org.assertj.core.api.Assertions.assertThatThrownBy(() ->
-                historialService.porCliente(5, "usuario@test.com",
-                        org.springframework.data.domain.PageRequest.of(0, 20))))
+        Usuario usuarioB = usuarioConRol(ROL_CLIENTE);
+        usuarioB.setId(2);
+        Cliente clienteDeB = new Cliente();
+        clienteDeB.setId(5);
+        clienteDeB.setUsuario(usuarioB);
+        when(clienteRepository.findById(5)).thenReturn(Optional.of(clienteDeB));
+
+        assertThatThrownBy(() -> historialService.porCliente(5, "usuario@test.com",
+                org.springframework.data.domain.PageRequest.of(0, 20)))
                 .isInstanceOf(com.barberpro.exceptions.AccesoDenegadoException.class);
     }
 
@@ -196,7 +184,6 @@ class HistorialServiceTest {
         assertThat(resultado.contenido()).isNotNull();
     }
 
-    @SuppressWarnings("unchecked")
     private Page<Cita> mockPaginaVacia() {
         Page<Cita> pagina = org.mockito.Mockito.mock(Page.class);
         when(pagina.getContent()).thenReturn(List.of());
