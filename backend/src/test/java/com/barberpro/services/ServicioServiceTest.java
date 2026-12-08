@@ -5,10 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
+import static org.mockito.ArgumentMatchers.anyString;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import com.barberpro.dtos.PaginaResponse;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,12 +74,10 @@ class ServicioServiceTest {
         Servicio inactivo = new Servicio();
         inactivo.setActivo(false);
 
-        when(servicioRepository.buscar("")).thenReturn(List.of(activo, inactivo));
-        when(servicioMapper.aRespuesta(activo))
-                .thenReturn(new ServicioResponse(1, "A", null, new BigDecimal("1.00"), 10, true));
+        when(servicioRepository.buscar(anyString(), any(Pageable.class)))
+        .thenReturn(new PageImpl<>(List.of(activo, inactivo)));
+        PaginaResponse<ServicioResponse> resultado = servicioService.listar(null, true, Pageable.unpaged());
 
-        List<ServicioResponse> resultado = servicioService.listar(null, true);
-
-        assertThat(resultado).hasSize(1);
+        assertThat(resultado.contenido()).hasSize(1);
     }
 }
